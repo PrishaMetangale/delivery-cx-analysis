@@ -14,9 +14,9 @@ def test_accents_removed():
 
 
 def test_keyword_traps_fixed():
-    assert c("chegou antes do prazo, mas nao gostei") == "Other"        # 'prazo' is not a late complaint
-    assert c("a cadeira quebrou") == "Product quality"                  # 'cadeira' does not mean 'cade'
-    assert c("isso e uma falta de respeito") == "Other"                 # 'falta de respeito' is not a missing item
+    assert c("chegou antes do prazo, mas nao gostei") == "Other"
+    assert c("a cadeira quebrou") == "Product quality"
+    assert c("isso e uma falta de respeito") == "Other"
 
 
 def test_main_drivers():

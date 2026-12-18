@@ -1,7 +1,3 @@
-"""Load the clean tables into SQLite so the questions can be asked in SQL.
-
-    python src/load_db.py   -> data/cx.db
-"""
 import sqlite3
 from pathlib import Path
 

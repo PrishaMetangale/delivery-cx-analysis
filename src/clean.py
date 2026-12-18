@@ -1,8 +1,3 @@
-"""Build one clean row per order, with delivery flags and the review joined on.
-Every rule is logged in reports/data_quality.md.
-
-    python src/clean.py   -> data/clean/orders.csv, data/clean/order_sellers.csv
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,7 +8,7 @@ from drivers import classify
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW, CLEAN, REPORTS = ROOT / "data" / "raw", ROOT / "data" / "clean", ROOT / "reports"
-WINDOW = ("2017-01-01", "2018-09-01")   # months before/after have only a handful of orders
+WINDOW = ("2017-01-01", "2018-09-01")
 DATES = ["order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date",
          "order_delivered_customer_date", "order_estimated_delivery_date"]
 
@@ -23,8 +18,6 @@ def read(name, **kw):
 
 
 def one_review_per_order(reviews: pd.DataFrame) -> pd.DataFrame:
-    """Some orders have 2-3 reviews and some reviews are copied onto several orders.
-    Keep the customer's latest answer per order."""
     return (reviews.sort_values("review_answer_timestamp")
             .drop_duplicates("order_id", keep="last")
             .set_index("order_id"))
@@ -33,7 +26,6 @@ def one_review_per_order(reviews: pd.DataFrame) -> pd.DataFrame:
 def add_delivery_flags(o: pd.DataFrame) -> pd.DataFrame:
     o = o.copy()
     delivered_day = o.order_delivered_customer_date.dt.normalize()
-    # the estimate is a date (midnight); compare dates, not timestamps
     o["late"] = delivered_day > o.order_estimated_delivery_date
     o["days_vs_estimate"] = (delivered_day - o.order_estimated_delivery_date).dt.days
     o["dispatch_late"] = (o.order_delivered_carrier_date > o.shipping_limit_date).astype("boolean")

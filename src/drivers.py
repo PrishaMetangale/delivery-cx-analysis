@@ -1,13 +1,3 @@
-"""Turn a 1-2 star review into one complaint driver, so complaints can be counted
-like support tickets. Review comments are in Portuguese.
-
-First version used single keywords and broke in two ways:
-  - "prazo" (deadline) tagged "chegou antes do prazo" (arrived BEFORE the deadline) as a late complaint
-  - "recebi" (I received) matched both "recebi errado" and "nao recebi" (didn't receive)
-  - "cade" (where is it?) matched inside "cadeira" (chair)
-  - "falta" (missing) matched "falta de respeito" (lack of respect)
-So the rules below match phrases, and only bad reviews (1-2 stars) are classified.
-"""
 import re
 import unicodedata
 
@@ -34,7 +24,6 @@ DRIVERS = [
 
 
 def norm(text) -> str:
-    """lower case, accents removed: 'Não recebi' -> 'nao recebi'"""
     if not isinstance(text, str):
         return ""
     return unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
@@ -54,7 +43,6 @@ def classify(text, status: str, late: bool, delivered_before_review: bool) -> st
     if late or status != "delivered" or re.search(LATE, t):
         return "Late delivery"
     if says_not_received:
-        # on time, but the review says it never came
         return "Says not received, but marked delivered" if delivered_before_review else "Late delivery"
     if re.search(QUALITY, t):
         return "Product quality"
