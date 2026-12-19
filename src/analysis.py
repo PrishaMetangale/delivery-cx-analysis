@@ -126,6 +126,7 @@ def main() -> None:
     fig.savefig(CHARTS / "3_late_deliveries_by_month.png")
     plt.close(fig)
 
+    # TODO: split this by state too?
     rc = q(con, "04_late_root_cause").set_index("cause").late_orders
     f["late_transit_share"] = rc["handed over on time, late in transit"] / rc.sum()
     dd = d[d.dates_ok]

@@ -17,7 +17,8 @@ def read(name, **kw):
     return pd.read_csv(RAW / f"olist_{name}_dataset.csv", **kw)
 
 
-def one_review_per_order(reviews: pd.DataFrame) -> pd.DataFrame:
+def one_review_per_order(reviews):
+    # some orders have 2-3 reviews, keeping the last one
     return (reviews.sort_values("review_answer_timestamp")
             .drop_duplicates("order_id", keep="last")
             .set_index("order_id"))
@@ -88,10 +89,11 @@ def build(raw_orders, items, reviews, customers, sellers):
     os_ = items.merge(sellers, on="seller_id").groupby(["order_id", "seller_id", "seller_state"], as_index=False) \
         .shipping_limit_date.max()
     os_ = os_[os_.order_id.isin(o.order_id)]
+    # print(o.shape, os_.shape)
     return o, os_, pd.DataFrame(log)
 
 
-def main() -> None:
+def main():
     orders = read("orders", parse_dates=DATES)
     items = read("order_items", parse_dates=["shipping_limit_date"])
     reviews = read("order_reviews", parse_dates=["review_creation_date", "review_answer_timestamp"])
